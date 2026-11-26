@@ -19,6 +19,18 @@ streams:
     type: hunter_mux_msgs/msg/EStopStatus
     delivery: latest
     rate_hz: 2
+  # What hunter_mux sends to the base: the command actually driving the vehicle.
+  - name: final_cmd
+    topic: /final_cmd
+    type: geometry_msgs/msg/Twist
+    delivery: latest
+    rate_hz: 5
+  # The base's own report: speed, steering, state, error code and battery.
+  - name: hunter_status
+    topic: /hunter_status
+    type: hunter_msgs/msg/HunterStatus
+    delivery: latest
+    rate_hz: 2
   # The VLP-32C (velodyne_pointcloud with organize_cloud) as a range image: ranges rounded to
   # 2 cm, intensity's upper 4 bits, zstd, in 8 sectors that each decode alone. 57 KB a scan on
   # SCV's recorded scans (error 0.4 cm median, 0.8 cm p99), so 2 Hz is about 0.9 Mbit/s; it takes
@@ -33,8 +45,9 @@ streams:
 commands:
   # Disarms remote driving; teleop_control listens on this topic.
   - { id: stop, topic: /teleop/stop, type: std_msgs/msg/Empty }
-  # hunter_mux: latch the e-stop, release it (only once no cause is active), and pick the source
+  # hunter_mux: latch the e-stop (its own input, so the e-stop status names the server as the
+  # cause), release it (only once no cause is active), and pick the source
   # (CmdMode.mode 1 navigation, 2 remote).
-  - { id: estop, topic: /remote/estop, type: std_msgs/msg/Empty }
+  - { id: estop, topic: /remote/estop_server, type: std_msgs/msg/Empty }
   - { id: estop_reset, topic: /remote/estop_reset, type: std_msgs/msg/Empty }
   - { id: cmd_mode, topic: /remote/cmd_mode, type: hunter_mux_msgs/msg/CmdMode }
