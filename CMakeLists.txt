@@ -27,7 +27,8 @@ target_link_libraries(fleet_telemetry_core PUBLIC tierlink::tierlink yaml-cpp Pk
 add_library(fleet_telemetry_component SHARED src/agent.cpp)
 target_compile_options(fleet_telemetry_component PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(fleet_telemetry_component fleet_telemetry_core)
-ament_target_dependencies(fleet_telemetry_component rclcpp rclcpp_components sensor_msgs)
+target_link_libraries(fleet_telemetry_component
+  ${rclcpp_TARGETS} ${rclcpp_components_TARGETS} ${sensor_msgs_TARGETS})
 rclcpp_components_register_node(fleet_telemetry_component
   PLUGIN "fleet_telemetry::Agent" EXECUTABLE fleet_telemetry_node)
 
