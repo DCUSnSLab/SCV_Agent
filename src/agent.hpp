@@ -5,7 +5,9 @@
 #include "command_gate.hpp"
 #include "rate_gate.hpp"
 
+#include <flux_wrapper/subscription.hpp>
 #include <rclcpp/rclcpp.hpp>
+#include <sensor_msgs/msg/point_cloud2.hpp>
 #include <tierlink/control.hpp>
 #include <tierlink/scheduler.hpp>
 #include <tierlink/zenoh_link.hpp>
@@ -29,6 +31,8 @@ public:
   explicit Agent(const rclcpp::NodeOptions & options);
 
 private:
+  using ScanSubscription = flux_wrapper::Subscription<sensor_msgs::msg::PointCloud2>;
+
   void subscribe_streams(const AgentConfig & config);
   void subscribe_scan(std::size_t i, const TopicStream & s);
   void on_command(const std::vector<std::uint8_t> & message);
@@ -43,6 +47,7 @@ private:
   // Per stream, the sequence of the next lidar scan.
   std::vector<std::uint32_t> scans_;
   std::vector<rclcpp::GenericSubscription::SharedPtr> subscriptions_;
+  std::vector<std::unique_ptr<ScanSubscription>> scan_subscriptions_;
   std::map<std::string, rclcpp::GenericPublisher::SharedPtr> command_publishers_;
   std::unique_ptr<tierlink::ControlPublisher> catalog_pub_;
   std::unique_ptr<tierlink::ControlPublisher> result_pub_;

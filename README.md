@@ -39,7 +39,7 @@ colcon test-result --test-result-base build/fleet_telemetry
 
 ## LiDAR(PCD)
 
-`range:`가 지정된 스트림은 CDR 대신 거리 표로 보낸다. `velodyne_pointcloud`가 `organize_cloud`로 낸 점군(열마다 링 32개, float x, y, z, intensity와 uint16 ring)을 받아 다음처럼 만든다.
+`range:`가 지정된 스트림은 CDR 대신 거리 표로 보낸다. 점군은 `flux_wrapper`로 구독하므로 `ENABLE_FLUX=1`이면 flux로, 아니면 ROS로 받는다. `velodyne_pointcloud`가 `organize_cloud`로 낸 점군(열마다 링 32개, float x, y, z, intensity와 uint16 ring)을 받아 다음처럼 만든다.
 
 | 항목      | 내용                                                                                                    |
 | --------- | ------------------------------------------------------------------------------------------------------- |

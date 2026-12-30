@@ -10,6 +10,7 @@
   <buildtool_depend>ament_cmake</buildtool_depend>
   <buildtool_depend>pkg-config</buildtool_depend>
 
+  <depend>flux_wrapper</depend>
   <depend>libzstd-dev</depend>
   <depend>rclcpp</depend>
   <depend>rclcpp_components</depend>
@@ -17,7 +18,7 @@
   <depend>tierlink</depend>
   <depend>yaml_cpp_vendor</depend>
 
-  <exec_depend>capa_ros</exec_depend>
+  <exec_depend>capa_components</exec_depend>
   <exec_depend>launch_ros</exec_depend>
 
   <test_depend>ament_cmake_gtest</test_depend>

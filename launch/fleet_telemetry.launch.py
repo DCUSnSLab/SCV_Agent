@@ -29,7 +29,7 @@ def launch_setup(context):
         ]
     return [
         ComposableNodeContainer(
-            package='capa_ros',
+            package='capa_components',
             executable='capa_component_container',
             name='fleet_telemetry_container',
             namespace='',

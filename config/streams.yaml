@@ -2,7 +2,7 @@
 # vehicle with other topics copies this file and points streams_file at the copy.
 streams:
   - { name: odom, topic: /odom, type: nav_msgs/msg/Odometry, delivery: latest, rate_hz: 2 }
-  - { name: imu, topic: /vectornav/imu, type: sensor_msgs/msg/Imu, delivery: latest, rate_hz: 2 }
+  - { name: imu, topic: /sensing/vectornav/output/imu, type: sensor_msgs/msg/Imu, delivery: latest, rate_hz: 2 }
   - name: diagnostics
     topic: /diagnostics
     type: diagnostic_msgs/msg/DiagnosticArray
@@ -36,7 +36,7 @@ streams:
   # SCV's recorded scans (error 0.4 cm median, 0.8 cm p99), so 2 Hz is about 0.9 Mbit/s; it takes
   # what teleop leaves.
   - name: lidar
-    topic: /velodyne_points
+    topic: /sensing/velodyne/output/points
     type: sensor_msgs/msg/PointCloud2
     delivery: reliable
     rate_hz: 2

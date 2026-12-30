@@ -2,7 +2,6 @@
 
 #include "zstd_codec.hpp"
 
-#include <rclcpp/serialization.hpp>
 #include <rclcpp_components/register_node_macro.hpp>
 #include <sensor_msgs/msg/point_cloud2.hpp>
 
@@ -62,11 +61,13 @@ tierlink::AimdConfig aimd_config(rclcpp::Node & node)
     ms("rate.clear_below_ms")};
 }
 
-std::optional<CloudLayout> layout_of(const sensor_msgs::msg::PointCloud2 & cloud)
+std::optional<CloudLayout> layout_of(
+  const flux_wrapper::View<sensor_msgs::msg::PointCloud2> & cloud)
 {
-  CloudLayout l{cloud.point_step, 0, 0, 0, 0, 0};
+  CloudLayout l{cloud.point_step(), 0, 0, 0, 0, 0};
   int found = 0;
-  for (const auto & f : cloud.fields) {
+  for (std::size_t i = 0; i < cloud.fields_size(); ++i) {
+    const auto f = cloud.field(i);
     const bool f32 = f.datatype == sensor_msgs::msg::PointField::FLOAT32;
     for (auto [name, offset] : {std::pair<const char *, std::size_t *>{"x", &l.x},
                                 {"y", &l.y}, {"z", &l.z}, {"intensity", &l.intensity}}) {
@@ -80,7 +81,7 @@ std::optional<CloudLayout> layout_of(const sensor_msgs::msg::PointCloud2 & cloud
       ++found;
     }
   }
-  if (found != 5 || cloud.is_bigendian) {
+  if (found != 5 || cloud.is_bigendian()) {
     return std::nullopt;
   }
   return l;
@@ -179,21 +180,20 @@ void Agent::subscribe_scan(std::size_t i, const TopicStream & s)
   RangeCodecConfig codec = *s.range;
   codec.zstd_level = zstd_level_;
   const std::size_t id = *uplink_->stream_id(s.name);
-  subscriptions_.push_back(create_generic_subscription(
-    s.topic, s.type, rclcpp::SensorDataQoS(),
-    [this, i, id, codec](std::shared_ptr<const rclcpp::SerializedMessage> msg) {
+  scan_subscriptions_.push_back(std::make_unique<ScanSubscription>(
+    *this, s.topic, rclcpp::SensorDataQoS(),
+    [this, i, id, codec](const flux_wrapper::View<sensor_msgs::msg::PointCloud2> & cloud) {
       if (!gates_[i].pass(tierlink::steady_now())) {
         return;
       }
-      sensor_msgs::msg::PointCloud2 cloud;
-      rclcpp::Serialization<sensor_msgs::msg::PointCloud2>().deserialize_message(msg.get(), &cloud);
       const auto layout = layout_of(cloud);
-      const auto scan = layout ? organize(cloud.data.data(), cloud.width * cloud.height, *layout)
-                               : std::nullopt;
+      const auto scan = layout
+                          ? organize(cloud.data().data(), cloud.width() * cloud.height(), *layout)
+                          : std::nullopt;
       if (!scan) {
         RCLCPP_WARN_ONCE(
           get_logger(), "%s: needs an organized cloud with float x, y, z, intensity and uint16 ring",
-          cloud.header.frame_id.c_str());
+          std::string(cloud.frame_id()).c_str());
         return;
       }
       for (auto & sector : encode_scan(*scan, scans_[i]++, codec)) {

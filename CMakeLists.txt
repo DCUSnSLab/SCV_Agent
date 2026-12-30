@@ -8,6 +8,7 @@ endif()
 
 find_package(ament_cmake REQUIRED)
 find_package(PkgConfig REQUIRED)
+find_package(flux_wrapper REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_components REQUIRED)
 find_package(sensor_msgs REQUIRED)
@@ -26,7 +27,7 @@ target_link_libraries(fleet_telemetry_core PUBLIC tierlink::tierlink yaml-cpp Pk
 
 add_library(fleet_telemetry_component SHARED src/agent.cpp)
 target_compile_options(fleet_telemetry_component PRIVATE -Wall -Wextra -Wpedantic)
-target_link_libraries(fleet_telemetry_component fleet_telemetry_core)
+target_link_libraries(fleet_telemetry_component fleet_telemetry_core flux_wrapper::flux_wrapper)
 target_link_libraries(fleet_telemetry_component
   ${rclcpp_TARGETS} ${rclcpp_components_TARGETS} ${sensor_msgs_TARGETS})
 rclcpp_components_register_node(fleet_telemetry_component
